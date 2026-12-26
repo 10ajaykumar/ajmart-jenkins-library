@@ -13,8 +13,9 @@ spec:
     runAsGroup: 1000
     fsGroup: 1000
   containers:
+    # Debian, not Alpine: the Node.js that SonarQube downloads needs libstdc++, which Alpine lacks.
     - name: jnlp                           # Jenkins agent: Git and the SonarQube scan
-      image: jenkins/inbound-agent:3398.v6017b_7079644-2-alpine-jdk21
+      image: jenkins/inbound-agent:3398.v6017b_7079644-2-jdk21
       resources:
         requests: { cpu: 100m, memory: 384Mi }
         limits: { cpu: "1", memory: 1536Mi }
