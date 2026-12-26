@@ -1,0 +1,28 @@
+# Deployment pod (namespaces jenkins-staging and jenkins-prod). It has no AWS and no cluster rights:
+# it only changes the GitOps repository and then checks which version the store answers with.
+apiVersion: v1
+kind: Pod
+spec:
+  serviceAccountName: jenkins-deployer
+  priorityClassName: jenkins-agent
+  automountServiceAccountToken: false
+  restartPolicy: Never
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+    seccompProfile: { type: RuntimeDefault }
+  containers:
+    - name: jnlp
+      image: jenkins/inbound-agent:3398.v6017b_7079644-2-alpine-jdk21
+      resources:
+        requests: { cpu: 100m, memory: 256Mi }
+        limits: { cpu: "1", memory: 768Mi }
+    - name: tools                          # git, yq and curl
+      image: alpine/k8s:1.36.8
+      command: ["sleep", "infinity"]
+      env: [{ name: HOME, value: /tmp }]
+      resources:
+        requests: { cpu: 50m, memory: 64Mi }
+        limits: { cpu: 500m, memory: 256Mi }
