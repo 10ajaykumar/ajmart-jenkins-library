@@ -143,7 +143,7 @@ def call(Map config = [:]) {
                                 def scanner = tool('sonar-scanner')
                                 withSonarQubeEnv('sonar-server') {
                                     withEnv(["SCANNER=${scanner}/bin/sonar-scanner", "SONAR_PROJECT=${project}"]) {
-                                        sh '"$SCANNER" -Dsonar.projectKey="$SONAR_PROJECT" -Dsonar.projectName="$SONAR_PROJECT"'
+                                        sh '"$SCANNER" -Dsonar.projectKey="$SONAR_PROJECT" -Dsonar.projectName="$SONAR_PROJECT" -Dsonar.javascript.node.maxspace=1024'
                                     }
                                 }
                             }

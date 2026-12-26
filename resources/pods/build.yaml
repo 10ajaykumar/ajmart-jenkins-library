@@ -1,5 +1,5 @@
 # Build pod (namespace jenkins-ci): one container per tool. They share the workspace folder and run
-# one after the other, so the pod reserves little: together 500m CPU and 1.4 GB.
+# one after the other, so the pod reserves little: together 500m CPU and 2 GB.
 apiVersion: v1
 kind: Pod
 spec:
@@ -16,9 +16,10 @@ spec:
     # Debian, not Alpine: the Node.js that SonarQube downloads needs libstdc++, which Alpine lacks.
     - name: jnlp                           # Jenkins agent: Git and the SonarQube scan
       image: jenkins/inbound-agent:3398.v6017b_7079644-2-jdk21
-      resources:
-        requests: { cpu: 100m, memory: 384Mi }
-        limits: { cpu: "1", memory: 1536Mi }
+      env: [{ name: SONAR_SCANNER_JAVA_OPTS, value: -Xmx512m }]
+      resources:                           # the agent, the scanner and its Node.js run here together
+        requests: { cpu: 100m, memory: 1Gi }
+        limits: { cpu: "1", memory: 3Gi }
     - name: node                           # tests
       image: public.ecr.aws/docker/library/node:22-alpine
       command: ["sleep", "infinity"]
